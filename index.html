@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Mazoon ChatBot</title>
+<style>
+/* زر الدردشة */
+#chatButton {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #002147; /* لون شعار الكلية */
+  color: white;
+  padding: 15px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+/* صندوق الدردشة */
+#chatBox {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 320px;
+  background: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 1000;
+  font-family: Arial, sans-serif;
+}
+
+#chatBox select, #chatBox input, #chatBox button {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 5px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+#chatBox button {
+  background: #002147;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#chatBox button:hover {
+  background: #004080;
+}
+
+#answer {
+  padding: 5px;
+  min-height: 40px;
+  border-top: 1px solid #ccc;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- زر الدردشة -->
+<div id="chatButton" onclick="toggleChat()">💬</div>
+
+<!-- صندوق الدردشة -->
+<div id="chatBox">
+  <select id="lang">
+    <option value="ar">عربي</option>
+    <option value="en">English</option>
+  </select>
+  <input id="q" placeholder="اكتب سؤالك هنا...">
+  <button onclick="ask()">إرسال</button>
+  <p id="answer"></p>
+</div>
+
+<script>
+function toggleChat() {
+  let box = document.getElementById("chatBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+async function ask() {
+  let question = document.getElementById("q").value;
+  let lang = document.getElementById("lang").value;
+
+  if(question.trim() === "") {
+    document.getElementById("answer").innerText = "الرجاء كتابة السؤال!";
+    return;
+  }
+
+  try {
+    let res = await fetch("https://mazoon-chatbot.onrender.com/ask?q=" + encodeURIComponent(question) + "&lang=" + lang);
+    let data = await res.json();
+    document.getElementById("answer").innerText = data.answer || "لا توجد إجابة حالياً.";
+  } catch (err) {
+    document.getElementById("answer").innerText = "حدث خطأ، حاول لاحقاً.";
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
